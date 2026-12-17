@@ -1,0 +1,163 @@
+!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123d32">
+<title>وِرد | أذكار المسلم</title>
+<style>
+:root{--green:#123d32;--green2:#1c5945;--gold:#e5d5a4;--paper:#f5f5ef;--ink:#193d32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:var(--green);color:#fff;padding:25px 20px 24px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:29px;font-weight:bold}
+.muted{color:#d4e3d9;font-size:13px;margin-top:7px}
+h1,h2,p{margin-top:0}
+header h2{font-size:19px;margin:25px 0 8px}
+.progress{height:8px;background:#ffffff35;border-radius:20px;overflow:hidden;margin-top:12px}
+.progress>div{height:100%;width:0;background:var(--gold);transition:width .2s}
+.stats{display:flex;justify-content:space-between;font-size:12px;color:#e6eee8;margin-top:8px}
+main{max-width:680px;margin:auto;padding:18px 15px 100px}
+.section-title{font-size:19px;margin:22px 2px 13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.tile{background:white;border:1px solid #e5e9df;border-radius:17px;padding:17px 13px;text-align:right;color:var(--ink);cursor:pointer;min-height:112px}
+.tile .emoji{font-size:25px}
+.tile b{display:block;margin:10px 0 5px;font-size:15px}
+.tile small{color:#819087}
+.card{background:#fff;border:1px solid #e5e9df;border-radius:17px;padding:17px;margin:12px 0}
+.dhikr{font-size:19px;line-height:2.05;margin:8px 0 14px;white-space:pre-wrap}
+.source{font-size:11px;color:#7c8b81;margin-bottom:13px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.counter{font-size:14px;font-weight:bold;color:#536d60}
+button{font-family:inherit}
+.count{border:0;background:var(--green2);color:#fff;border-radius:30px;padding:12px 18px;font-size:14px;cursor:pointer}
+.count:disabled{background:#dce8df;color:#567064}
+.reset,.back{border:0;background:#edf1e9;color:#365d4c;border-radius:10px;padding:10px 12px;cursor:pointer}
+.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e9df;display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:#60756a;font-size:12px;padding:5px;cursor:pointer}
+nav button.active{color:var(--green2);font-weight:bold}
+.note{font-size:12px;color:#77867c;line-height:1.8;margin:18px 3px}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><div class="logo">وِرد 🌿</div><div class="muted">رفيق ذكرك في يومك</div></div>
+  <div style="color:var(--gold);font-size:12px" id="today"></div>
+ </div>
+ <h2>حصنك اليومي</h2>
+ <div style="font-size:13px;color:#e1eae3">اجعل لسانك رطباً بذكر الله</div>
+ <div class="progress"><div id="bar"></div></div>
+ <div class="stats"><span>إنجاز الأذكار التي في التطبيق</span><span id="percent">0%</span></div>
+</header>
+<main>
+ <section id="home">
+  <div class="section-title">الأذكار اليومية</div>
+  <div class="grid">
+   <button class="tile" onclick="show('morning')"><span class="emoji">🌅</span><b>أذكار الصباح</b><small>ورد بداية اليوم</small></button>
+   <button class="tile" onclick="show('evening')"><span class="emoji">🌇</span><b>أذكار المساء</b><small>ورد المساء</small></button>
+   <button class="tile" onclick="show('sleep')"><span class="emoji">🌙</span><b>أذكار النوم</b><small>قبل النوم</small></button>
+   <button class="tile" onclick="show('wake')"><span class="emoji">☀️</span><b>أذكار الاستيقاظ</b><small>عند القيام من النوم</small></button>
+   <button class="tile" onclick="show('daily')"><span class="emoji">🚪</span><b>أذكار الحياة اليومية</b><small>الحمام والمسجد والمنزل</small></button>
+   <button class="tile" onclick="show('forgive')"><span class="emoji">🤲</span><b>الاستغفار والتوبة</b><small>أدعية المغفرة</small></button>
+  </div>
+  <div class="section-title">عداد الاستغفار</div>
+  <div class="card">
+   <div class="dhikr">أستغفر الله وأتوب إليه</div>
+   <div class="controls"><span class="counter" id="customCount">0 مرة</span><button class="count" onclick="addCustom()">+ تسبيح</button><button class="reset" onclick="resetCustom()">إعادة</button></div>
+  </div>
+  <p class="note">هذه نسخة أولية للتجربة. راجعنا النصوص الأساسية، لكن يلزم استكمال مراجعة جميع الأذكار وتوثيق ألفاظها وأعدادها قبل اعتماد التطبيق للنشر.</p>
+ </section>
+ <section id="list" class="hidden">
+  <button class="back" onclick="show('home')">← العودة للرئيسية</button>
+  <div class="section-title" id="listTitle"></div>
+  <div id="items"></div>
+ </section>
+</main>
+<nav>
+ <button id="navhome" class="active" onclick="show('home')">⌂<br>الرئيسية</button>
+ <button onclick="show('morning')">🌅<br>الصباح</button>
+ <button onclick="show('evening')">🌇<br>المساء</button>
+ <button onclick="show('daily')">📿<br>الأذكار</button>
+</nav>
+<script>
+const data={
+morning:{title:"أذكار الصباح",items:[
+["أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده. رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر.",1,"صحيح مسلم"],
+["اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.",1,"سنن الترمذي"],
+["رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.",3,"سنن أبي داود والترمذي"],
+["بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.",3,"سنن أبي داود والترمذي"],
+["سبحان الله وبحمده.",100,"صحيح مسلم"],
+["قل هو الله أحد، وقل أعوذ برب الفلق، وقل أعوذ برب الناس.",3,"تُقرأ كل سورة ثلاث مرات"]
+]},
+evening:{title:"أذكار المساء",items:[
+["أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر هذه الليلة وشر ما بعدها.",1,"صحيح مسلم"],
+["اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير.",1,"سنن الترمذي"],
+["رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.",3,"سنن أبي داود والترمذي"],
+["بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.",3,"سنن أبي داود والترمذي"],
+["سبحان الله وبحمده.",100,"صحيح مسلم"],
+["قل هو الله أحد، وقل أعوذ برب الفلق، وقل أعوذ برب الناس.",3,"تُقرأ كل سورة ثلاث مرات"]
+]},
+sleep:{title:"أذكار النوم",items:[
+["باسمك اللهم أموت وأحيا.",1,"صحيح البخاري"],
+["سبحان الله.",33,"صحيح البخاري ومسلم"],
+["الحمد لله.",33,"صحيح البخاري ومسلم"],
+["الله أكبر.",34,"صحيح البخاري ومسلم"],
+["قراءة آية الكرسي.",1,"صحيح البخاري"],
+["قراءة سورة الإخلاص والمعوذتين، والنفث في الكفين ومسح ما استطاع من الجسد.",3,"صحيح البخاري"]
+]},
+wake:{title:"أذكار الاستيقاظ",items:[
+["الحمد لله الذي أحيانا بعدما أماتنا وإليه النشور.",1,"صحيح البخاري"]
+]},
+daily:{title:"أذكار الحياة اليومية",items:[
+["عند دخول الخلاء: اللهم إني أعوذ بك من الخبث والخبائث.",1,"صحيح البخاري ومسلم"],
+["عند الخروج من الخلاء: غفرانك.",1,"سنن أبي داود والترمذي"],
+["عند دخول المسجد: اللهم افتح لي أبواب رحمتك.",1,"صحيح مسلم"],
+["عند الخروج من المسجد: اللهم إني أسألك من فضلك.",1,"صحيح مسلم"],
+["قبل الطعام: بسم الله.",1,"صحيح البخاري ومسلم"],
+["بعد الطعام: الحمد لله الذي أطعمني هذا ورزقنيه من غير حول مني ولا قوة.",1,"سنن أبي داود والترمذي"]
+]},
+forgive:{title:"الاستغفار والتوبة",items:[
+["سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي، فاغفر لي فإنه لا يغفر الذنوب إلا أنت.",1,"صحيح البخاري"],
+["أستغفر الله وأتوب إليه.",100,"صحيح البخاري ومسلم"],
+["ربنا ظلمنا أنفسنا وإن لم تغفر لنا وترحمنا لنكونن من الخاسرين.",1,"سورة الأعراف: 23"]
+]}
+};
+const storageKey="wird_app_counts_v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(storageKey)||"{}")||{}}catch(e){saved={}}
+let current="morning";
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch(e){} updateProgress()}
+function show(page){
+ document.getElementById("home").classList.toggle("hidden",page!=="home");
+ document.getElementById("list").classList.toggle("hidden",page==="home");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(page==="home"){document.getElementById("navhome").classList.add("active");return}
+ current=page;document.getElementById("listTitle").textContent=data[page].title;render();
+}
+function render(){
+ let html="";
+ data[current].items.forEach((item,i)=>{
+  const id=current+"_"+i,target=Number(item[1])||1,n=saved[id]||0,done=n>=target;
+  html+=`<article class="card"><div class="dhikr">${item[0]}</div><div class="source">المصدر أو التصنيف: ${item[2]}</div><div class="controls"><span class="counter">${n} / ${target}</span><button class="count" ${done?"disabled":""} onclick="increment('${id}',${target})">${done?"اكتمل ✓":"+ اضغط للعد"}</button><button class="reset" onclick="resetOne('${id}')">إعادة</button></div></article>`;
+ });
+ document.getElementById("items").innerHTML=html;updateProgress();
+}
+function increment(id,target){saved[id]=Math.min(target,(saved[id]||0)+1);persist();render()}
+function resetOne(id){saved[id]=0;persist();render()}
+function addCustom(){saved.custom=(saved.custom||0)+1;persist();document.getElementById("customCount").textContent=saved.custom+" مرة"}
+function resetCustom(){saved.custom=0;persist();document.getElementById("customCount").textContent="0 مرة"}
+function updateProgress(){
+ let total=0,done=0;
+ Object.keys(data).forEach(k=>data[k].items.forEach((item,i)=>{let t=Number(item[1])||1;total+=t;done+=Math.min(t,saved[k+"_"+i]||0)}));
+ const p=total?Math.round(done/total*100):0;
+ document.getElementById("bar").style.width=p+"%";document.getElementById("percent").textContent=p+"%";
+}
+document.getElementById("today").textContent=new Date().toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"});
+document.getElementById("customCount").textContent=(saved.custom||0)+" مرة";
+updateProgress();
+</script>
+</body>
+</html>
